@@ -17,9 +17,9 @@
 FROM rocker/r-ver:4.6.2@sha256:4383092318935c298533466f753354a7dfdc75a6e12edfb93a0f13c8a97135f9
 
 ARG CRAN_SNAPSHOT=https://p3m.dev/cran/__linux__/resolute/2026-11-18
-ARG BIOC_VERSION=3.23
+ARG BIOC_VERSION=3.24
 ARG PLUMBER_VERSION=1.3.3
-ARG PEDIXPLORER_VERSION=1.8.0
+ARG PEDIXPLORER_VERSION=1.10.0
 
     # Runtime libraries the binary packages link against: libsodium (sodium, the service
     # token's HMAC), libglpk (igraph, a Pedixplorer dependency), libcurl/libssl/libxml2
