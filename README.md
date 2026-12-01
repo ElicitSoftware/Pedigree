@@ -45,7 +45,7 @@
     <a href="https://github.com/elicitsoftware/elicit">Elicit Software</a> was designed and developed by <a href="https://www.michiganmedicine.org/">Michigan Medicine</a>. Pedigree is one module built to display family pedigree images for the <a href="https://github.com/elicitsoftware/FHHS">Family Health History Survey</a> project. It is a simple wrapper using Plumber and Docker to conveniently package the Pedixplorer package.
   </p>
 
-<div align="center"><image src="images/sample_pedigree.svg" height=600></div>
+<div align="center"><image src="images/sample_pedigree.svg" width=800></div>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
