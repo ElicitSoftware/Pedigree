@@ -40,6 +40,15 @@ ARG PEDIXPLORER_VERSION=1.10.0
                                  capabilities('cairo')); \
                        library(sodium); library(Pedixplorer)"
 
+    # Remove the kernel headers once the R packages are installed (Pedigree#36).
+    # linux-libc-dev arrives only as a dependency of the base image's compiler toolchain;
+    # nothing reads it at run time, but an image scanner reports every kernel CVE against it.
+    # Purging it takes libc6-dev, g++ and gfortran along; the runtime libraries stay. The
+    # packages must still load afterwards.
+    RUN apt-get purge -y linux-libc-dev && rm -rf /var/lib/apt/lists/* \
+        && ! dpkg-query -W linux-libc-dev 2>/dev/null \
+        && Rscript -e "library(plumber); library(sodium); library(Pedixplorer)"
+
     # Create application directory inside the container
     RUN mkdir -p /app
 
