@@ -6,7 +6,7 @@
 # separate terms of service, privacy policy, and support
 # documentation.
 
-name: Build and Push Multi-Arch Docker Image
+name: Build and Push Docker Image
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
 
 jobs:
   build:
-    name: Build and Push Multi-Arch Image
+    name: Build and Push Image
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,10 +25,6 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v7
-
-      # Add support for more platforms with QEMU
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -50,11 +46,12 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
-      - name: Build and Push Multi-Platform Image
+      - name: Build and Push Image
         uses: docker/build-push-action@v7
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          # amd64 only: rstudio/plumber, the V2 base image, is not published for arm64 (#39).
+          platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
