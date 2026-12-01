@@ -16,7 +16,16 @@ FROM rstudio/plumber:latest
     # Bioconductor and CRAN dependencies required by Pedixplorer.
     RUN R -e "install.packages('BiocManager', repos='https://cloud.r-project.org')"
     RUN R -e "BiocManager::install('Pedixplorer', ask = FALSE, update = FALSE)"
-    RUN R -e "library(Pedixplorer)"
+
+    # Remove the kernel headers once the R packages are compiled. linux-libc-dev arrives only
+    # as a dependency of the compiler toolchain; nothing reads it at run time, but an image
+    # scanner reports every kernel CVE against it. Purging it takes libc6-dev, g++, gfortran
+    # and the -dev packages that depend on it along; the runtime libraries stay.
+    RUN apt-get purge -y linux-libc-dev && rm -rf /var/lib/apt/lists/* \
+        && ! dpkg-query -W linux-libc-dev 2>/dev/null
+
+    # Prove the packages still load without the toolchain.
+    RUN R -e "library(plumber); library(Pedixplorer)"
 
     # Create application directory inside the container
     RUN mkdir -p /app
