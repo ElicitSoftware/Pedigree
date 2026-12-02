@@ -121,6 +121,11 @@ Released under the MIT License in the hope it will be useful to others.
 
 See [`LICENSE.md`](LICENSE.md) for more information.
 
+The image also holds R and the R packages the service is built on, each under a license of its
+own. [`Notice.txt`](Notice.txt) lists them all, with the version and the license each declares;
+the image build writes it from the packages it installed, and the image carries it at
+`/app/Notice.txt`.
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Contact

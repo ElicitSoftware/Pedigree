@@ -18,6 +18,11 @@ with `/app` owned by root, and `plumber.R` refuses a request body over 1 MB with
 (`max_pedigree_rows`). `/healthz` reports the image's version, the `VERSION` build argument the
 release workflow (`release.yml`) sets from the tag. `ci/smoke.sh` checks all of these.
 
+`Notice.txt` lists every R package in the image with its version and declared license. Never
+edit it: `notices.R` writes it from the image's own library during the build, the repository's
+copy must equal the image's (`ci/smoke.sh` fails otherwise), and a change to the Dockerfile's
+pins is followed by `docker run --rm --entrypoint cat <image> /app/Notice.txt > Notice.txt`.
+
 ## MCP Servers and Skills
 
 - **IntelliJ IDEA (`idea` MCP server)** — when the workspace is open in the

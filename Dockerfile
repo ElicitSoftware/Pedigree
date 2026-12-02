@@ -52,11 +52,16 @@ ARG PEDIXPLORER_VERSION=1.10.0
     # Create application directory inside the container
     RUN mkdir -p /app
 
-    # Copy application files into the container
+    # Third-party notices: every R package installed above, with its version and the license
+    # it declares, written from this image's own library (Pedigree#31). The repository's
+    # Notice.txt is a copy of the result, and ci/smoke.sh fails when the two differ. The script
+    # is only mounted for this step (BuildKit); it is not part of the image.
+    RUN --mount=type=bind,source=notices.R,target=/tmp/notices.R \
+        Rscript /tmp/notices.R /app/Notice.txt && test -s /app/Notice.txt
+
+    # Copy the application into the container
     # plumber.R: Main API definition with endpoint logic
-    # Notice.txt: Legal notices and licensing information
     COPY plumber.R /app/plumber.R
-    COPY Notice.txt /app/
 
     # Set the working directory for subsequent commands
     WORKDIR /app
