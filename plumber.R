@@ -109,9 +109,40 @@ normalize_text <- function(value) {
   gsub("[\t\r\n]+", " ", normalized)
 }
 
-wrap_cancer_label <- function(text, width = 26) {
+# Drawing sizes. The callers scale the drawing to fit a card or a page, so what makes it legible
+# is how large the text is relative to the canvas, not its point size. The canvas is therefore
+# sized to the family (canvas_size): the text and the symbols keep one size, and a family with
+# few people gets a small canvas rather than a large one that is mostly empty.
+label_cex <- 1          # labels, in multiples of the device's 12 pt
+symbol_size <- 1.2      # symbols, relative to the label text (Pedixplorer's symbolsize)
+legend_cex <- 0.9       # the legend lines under the drawing
+
+# The narrowest canvas, in inches. It caps how large a family of a few people is drawn: shown
+# 11 inches wide (a landscape page), the 12 pt labels come out at 12 pt at most.
+min_canvas_width <- 11
+
+# Labels are wrapped so that a person takes little width: the width of the widest label sets the
+# distance between two people, and with it how far the drawing is scaled down to fit. How tightly
+# is decided per drawing (fit_drawing) from these line lengths, in characters; the first is
+# preferred when two serve equally well.
+label_wrap_widths <- c(18L, 26L, 12L, 40L)
+
+wrap_words <- function(text, width) {
   vapply(text, function(x) {
-    if (is.na(x) || !nzchar(trimws(x))) return(x)
+    if (is.na(x) || !nzchar(trimws(x))) return("")
+    # "(Age 58)" stays on one line: its space is a no-break space while the text is wrapped
+    kept <- gsub("\\((\\S+) (\\S+)\\)", "(\\1\u00a0\\2)", x, perl = TRUE)
+    # strwrap breaks before a line reaches `width` characters
+    lines <- strwrap(kept, width = width + 1L)
+    gsub("\u00a0", " ", paste(lines, collapse = "\n"), fixed = TRUE)
+  }, FUN.VALUE = character(1), USE.NAMES = FALSE)
+}
+
+# The cancer label is a list of "; "-separated diagnoses. Diagnoses share a line while they fit;
+# one that is too long for a line by itself is wrapped between its words.
+wrap_cancer_label <- function(text, width) {
+  vapply(text, function(x) {
+    if (is.na(x) || !nzchar(trimws(x))) return("")
     entries <- trimws(strsplit(x, ";")[[1]])
     entries <- entries[nzchar(entries)]
     lines <- character(0)
@@ -126,30 +157,55 @@ wrap_cancer_label <- function(text, width = 26) {
       }
     }
     if (nzchar(current)) lines <- c(lines, current)
-    paste(lines, collapse = "\n")
+    paste(wrap_words(lines, width), collapse = "\n")
   }, FUN.VALUE = character(1), USE.NAMES = FALSE)
 }
 
-compute_layout_scale <- function(id, dadid, momid, comfortable_width = 4, min_scale = 0.45) {
-  n <- length(id)
-  if (n <= comfortable_width) {
-    return(1)
-  }
+# One label under each symbol: the name and age, then the diagnoses, each wrapped
+plot_labels <- function(pedigree_df, width) {
+  name_lines <- wrap_words(pedigree_df$display_id, width)
+  cancer_lines <- wrap_cancer_label(pedigree_df$cancer_label, width)
+  ifelse(nzchar(cancer_lines), paste(name_lines, cancer_lines, sep = "\n"), name_lines)
+}
 
-  dadid_k <- ifelse(is.na(dadid), "0", dadid)
-  momid_k <- ifelse(is.na(momid), "0", momid)
-
-  depth <- tryCatch(
-    suppressWarnings(kindepth(id, dadid_k, momid_k)),
-    error = function(e) rep(0, n)
+# What the labels and a symbol measure in inches on the open device
+measure_drawing <- function(labels) {
+  labels <- labels[nzchar(labels)]
+  if (length(labels) == 0L) labels <- "1g"
+  list(
+    label_width = max(strwidth(labels, units = "inches", cex = label_cex)),
+    label_height = max(strheight(labels, units = "inches", cex = label_cex)),
+    line_height = strheight("1g", units = "inches", cex = label_cex),
+    # Pedixplorer's own symbol size (set_plot_area), when nothing else limits it
+    box = symbol_size * strwidth("ABC", units = "inches", cex = label_cex) * 2.5 / 3,
+    margin_line = par("csi")
   )
+}
 
-  max_gen_width <- max(table(depth))
-  if (max_gen_width <= comfortable_width) {
-    return(1)
-  }
+# The canvas for a family laid out over `generations` rows and `span` positions (the distance
+# between the leftmost and the rightmost person): each person gets the width of the widest label,
+# each generation the height of its symbol, the tallest label and the lines to the next one.
+canvas_size <- function(measure, span, generations) {
+  slot <- max(measure$label_width + 0.2, 2.2 * measure$box)
+  plot_width <- span * slot + measure$box
+  width <- max(min_canvas_width, plot_width + slot)
+  side <- (width - plot_width) / 2
 
-  max(min_scale, comfortable_width / max_gen_width)
+  # A label ends above the line that joins the next generation's siblings, which Pedixplorer
+  # draws a quarter of the way up from them
+  below_symbol <- 1.4 * measure$box + measure$line_height + measure$label_height
+  generation_height <- below_symbol / 0.7
+  plot_height <- (generations - 1) * generation_height +
+    measure$box + measure$label_height + 2 * measure$line_height
+
+  # Room above for the proband's ring, below for the two legend lines
+  top <- 0.3
+  bottom <- 4.5 * measure$margin_line
+  list(
+    width = width,
+    height = plot_height + top + bottom,
+    mai = c(bottom, side, top, side)
+  )
 }
 
 normalize_flag <- function(value, default = FALSE) {
@@ -161,58 +217,95 @@ normalize_flag <- function(value, default = FALSE) {
   result
 }
 
-add_proband_halo <- function(plot_data, pedigree_df, layout_scale = 1) {
-  proband_rows <- pedigree_df[pedigree_df$proband, , drop = FALSE]
+# The labels and the canvas for a family: of the wrappings in label_wrap_widths, the one that
+# leaves the text largest once the drawing is fitted to a landscape page, which is how the
+# report's PDF shows it. Short lines suit a wide generation, long ones a person with many
+# diagnoses, whose label would otherwise make every generation tall. Text measures the same
+# whatever the size of the canvas, so it is measured on a scratch device before the real one
+# is opened.
+fit_drawing <- function(pedigree_df, span, generations) {
+  scratch <- tempfile(fileext = ".svg")
+  svg(filename = scratch, width = 7, height = 7)
+  dev_id <- dev.cur()
+  on.exit({
+    if (dev_id %in% dev.list()) dev.off(dev_id)
+    unlink(scratch)
+  }, add = TRUE)
+  plot.new()
 
-  if (nrow(proband_rows) == 0) {
-    return(plot_data)
+  best <- NULL
+  for (width in label_wrap_widths) {
+    labels <- plot_labels(pedigree_df, width)
+    canvas <- canvas_size(measure_drawing(labels), span, generations)
+    text_scale <- round(min(11 / canvas$width, 8.5 / canvas$height), 2)
+    if (is.null(best) || text_scale > best$text_scale) {
+      best <- list(labels = labels, canvas = canvas, text_scale = text_scale)
+    }
   }
+  best
+}
 
+# Pedixplorer joins a couple to its children with a slanted line whenever the children are not
+# right below it, and the slant runs through the labels under the couple's generation. Each such
+# line (one segment per family with branch = 0) becomes a drop from the couple to the level of
+# the line that joins the siblings, below the labels, and a run along that level.
+square_parent_lines <- function(df) {
+  slanted <- df$id == "line_parent_mid"
+  if (!any(slanted)) {
+    return(df)
+  }
+  # A row runs from the sibling line (x0, y0) up to the couple (x1, y1)
+  drop <- df[slanted, , drop = FALSE]
+  drop$x0 <- drop$x1
+  run <- df[slanted, , drop = FALSE]
+  run$y1 <- run$y0
+  rbind(df[!slanted, , drop = FALSE], drop, run[run$x0 != run$x1, , drop = FALSE])
+}
+
+# Draws a green ring around the proband's symbol, sized from the symbol itself. It is drawn on
+# the open plot, in the plot's coordinates (plot_data$par_usr).
+draw_proband_ring <- function(plot_data, pedigree_df) {
+  proband_rows <- pedigree_df[pedigree_df$proband, , drop = FALSE]
+  if (nrow(proband_rows) == 0) {
+    return(invisible(NULL))
+  }
   proband_row <- proband_rows[1, , drop = FALSE]
-  halo_color <- "#33a33b"
-  boxh <- plot_data$par_usr$boxh
 
-  node_rows <- plot_data$df[
-    plot_data$df$id == "polygon" & grepl(proband_row$display_id, plot_data$df$tips, fixed = TRUE),
+  # The proband's label row gives the position: its text is drawn a fixed distance below the
+  # top of the symbol (ped_to_plotdf, id_pos 1.4 and label_dist[1])
+  label_rows <- plot_data$df[
+    plot_data$df$id == "id" & !is.na(plot_data$df$label) & plot_data$df$label == proband_row$plot_label,
     ,
     drop = FALSE
   ]
-
-  if (nrow(node_rows) == 0) {
-    return(plot_data)
+  if (nrow(label_rows) == 0) {
+    return(invisible(NULL))
   }
 
-  proband_shape <- if (proband_row$sex == 1L) 0 else if (proband_row$sex == 2L) 1 else 5
-  halo_cex <- (if (proband_row$sex == 2L) 5 else 6) * layout_scale
+  boxw <- plot_data$par_usr$boxw
+  boxh <- plot_data$par_usr$boxh
+  x <- label_rows$x0[1]
+  y <- label_rows$y0[1] - (1.4 * boxh + plot_data$par_usr$labh) + boxh / 2
 
-  if (!"pch" %in% names(plot_data$df)) {
-    plot_data$df$pch <- NA_real_
+  grow <- 1.4
+  rx <- grow * boxw / 2
+  ry <- grow * boxh / 2
+  if (proband_row$sex == 1L) {
+    ring_x <- x + rx * c(-1, 1, 1, -1)
+    ring_y <- y + ry * c(-1, -1, 1, 1)
+  } else if (proband_row$sex == 2L) {
+    angle <- seq(0, 2 * pi, length.out = 73)
+    ring_x <- x + rx * cos(angle)
+    ring_y <- y + ry * sin(angle)
+  } else {
+    ring_x <- x + 1.2 * rx * c(0, 1, 0, -1)
+    ring_y <- y + 1.2 * ry * c(-1, 0, 1, 0)
   }
 
-  halo_row <- data.frame(
-    id = "proband_halo",
-    x0 = node_rows$x0[1],
-    y0 = node_rows$y0[1] + (boxh / 2),
-    x1 = NA_real_,
-    y1 = NA_real_,
-    type = "points",
-    fill = halo_color,
-    border = NA_character_,
-    angle = NA_real_,
-    density = NA_real_,
-    cex = halo_cex,
-    label = NA_character_,
-    tips = "",
-    lwd = 5,
-    adjx = NA_real_,
-    adjy = NA_real_,
-    lty = NA_real_,
-    pch = proband_shape,
-    stringsAsFactors = FALSE
-  )
-
-  plot_data$df <- rbind(halo_row, plot_data$df)
-  plot_data
+  op <- par(usr = plot_data$par_usr$usr, xpd = NA)
+  on.exit(par(op), add = TRUE)
+  polygon(ring_x, ring_y, border = "#33a33b", col = NA, lwd = 2.5)
+  invisible(NULL)
 }
 
 build_pedixplorer_df <- function(data_df) {
@@ -272,9 +365,8 @@ build_pedixplorer_df <- function(data_df) {
   } else {
     rep("", nrow(data_df))
   }
-  cancer_label <- wrap_cancer_label(cancer_label)
 
-  result <- data.frame(
+  data.frame(
     famid = famid,
     id = id,
     dadid = dadid,
@@ -288,18 +380,13 @@ build_pedixplorer_df <- function(data_df) {
     cancer_label = cancer_label,
     stringsAsFactors = FALSE
   )
-
-  # Large families get packed tighter horizontally by Pedixplorer's own
-  # layout, but it does not shrink text/symbols to match - so scale those
-  # down here in proportion to the widest generation to keep them legible.
-  attr(result, "layout_scale") <- compute_layout_scale(id, dadid, momid)
-  result
 }
 
-#* Generates a landscape SVG image from a pedigree data frame
+#* Generates an SVG image from a pedigree data frame
 #*
 #* This endpoint accepts a tab-delimited file containing pedigree data and
-#* generates an SVG visualization of the family tree in landscape orientation (11x8.5 inches).
+#* generates an SVG visualization of the family tree. The canvas is sized to the family
+#* (canvas_size), so the labels and symbols stay legible when the image is scaled to fit.
 #* The SVG is returned as a character string.
 #*
 #* @post /svg
@@ -335,46 +422,54 @@ function(ped, res) {
   }
 
   pedigree_df <- build_pedixplorer_df(data_df)
-  layout_scale <- attr(pedigree_df, "layout_scale")
-  if (is.null(layout_scale)) layout_scale <- 1
 
-  pedigree_obj <- suppressWarnings(
-    Pedigree(
-      pedigree_df,
-      col_aff = "affection",
-      col_avail = "avail",
-      colors_aff = c("white", "red"),
-      colors_unaff = c("white", "white"),
-      colors_avail = c("black", "black")
+  as_pedigree <- function(df) {
+    suppressWarnings(
+      Pedigree(
+        df,
+        col_aff = "affection",
+        col_avail = "avail",
+        colors_aff = c("white", "red"),
+        colors_unaff = c("white", "white"),
+        colors_avail = c("black", "black")
+      )
     )
-  )
+  }
+
+  # The layout says how many generations there are and how far apart the outermost people
+  # are; with what the labels measure, that gives the labels' wrapping and the canvas.
+  layout <- suppressWarnings(align(as_pedigree(pedigree_df)))
+  span <- diff(range(layout$pos[layout$nid > 0]))
+  generations <- nrow(layout$pos)
+  fit <- fit_drawing(pedigree_df, span, generations)
+  canvas <- fit$canvas
+  pedigree_df$plot_label <- fit$labels
+  pedigree_obj <- as_pedigree(pedigree_df)
 
   # Create a temporary file for the SVG
   svg_file <- tempfile(fileext = ".svg")
-  svg(filename = svg_file, width = 11, height = 8.5)
+  svg(filename = svg_file, width = canvas$width, height = canvas$height)
   # Close this request's device and remove its file however the function exits
   dev_id <- dev.cur()
   on.exit({
     if (dev_id %in% dev.list()) dev.off(dev_id)
     unlink(svg_file)
   }, add = TRUE)
-  # Room below for the legend lines, and at the sides so labels at the edges are not cut off
-  par(mar = c(5, 4, 1, 4))
+  par(mai = canvas$mai)
 
   plot_data <- suppressWarnings(
     ped_to_plotdf(
       pedigree_obj,
       aff_mark = FALSE,
-      id_lab = "display_id",
-      label = "cancer_label",
-      label_dist = c(1, 1.5, 2.1),
-      symbolsize = 1.2 * layout_scale,
-      cex = 0.7 * layout_scale
+      id_lab = "plot_label",
+      symbolsize = symbol_size,
+      cex = label_cex,
+      branch = 0
     )
   )
 
   plot_data$df <- subset(plot_data$df, !(id %in% c("consultand-proband", "proband")))
-  plot_data <- add_proband_halo(plot_data, pedigree_df, layout_scale)
+  plot_data$df <- square_parent_lines(plot_data$df)
 
   suppressWarnings(
     plot_fromdf(
@@ -384,11 +479,12 @@ function(ped, res) {
       boxh = plot_data$par_usr$boxh
     )
   )
+  draw_proband_ring(plot_data, pedigree_df)
 
-  mtext("Red fill = Family member with cancer", side = 1, line = 2, cex = 0.8, col = "red")
+  mtext("Red fill = Family member with cancer", side = 1, line = 1.5, cex = legend_cex, col = "red")
 
   if (grepl("*", file_content, fixed = TRUE)) {
-    mtext("* Indicates multiple diagnoses of the same cancer type.", side = 1, line = 3, cex = 0.8, col = "black")
+    mtext("* Indicates multiple diagnoses of the same cancer type.", side = 1, line = 2.8, cex = legend_cex, col = "black")
   }
 
   dev.off(dev_id)
