@@ -7,8 +7,9 @@
 # checks that /svg refuses a request without the token or with a wrong one (401), posts the
 # sample pedigree (ped1.txt, the one the README posts) to /svg with the token and checks
 # that the answer is an SVG document and that the drawing left no temporary file behind.
-# It checks that the image carries no kernel headers (linux-libc-dev), that the service runs
-# as the unprivileged user (uid 10001) and cannot write to
+# It checks that the image carries no kernel headers (linux-libc-dev), that its third-party
+# notices (/app/Notice.txt, written from its R library) are the repository's Notice.txt, that
+# the service runs as the unprivileged user (uid 10001) and cannot write to
 # /app, and that a request body over the 1 MB limit is refused (413) and the service still
 # draws afterwards, and that a pedigree of more than 500 people is refused the same way. /healthz
 # must report the image's version.
@@ -223,6 +224,22 @@ if [[ -n "$container" ]]; then
     exit 1
   fi
   echo "no kernel headers in the image"
+fi
+
+# The image's third-party notices are written from its own R library when it is built
+# (notices.R), and the repository's Notice.txt is a copy of them: a package or a license that
+# changed has to be reviewed and committed, not just built (#31).
+if [[ -n "$container" ]]; then
+  image_notice="$(mktemp)"
+  docker exec "$container" cat /app/Notice.txt > "$image_notice"
+  if ! diff -u Notice.txt "$image_notice" >&2; then
+    rm -f "$image_notice"
+    echo "Notice.txt is not the image's /app/Notice.txt. Review the difference above and update it:" >&2
+    echo "  docker run --rm --entrypoint cat <image> /app/Notice.txt > Notice.txt" >&2
+    exit 1
+  fi
+  rm -f "$image_notice"
+  echo "Notice.txt matches the image: $(grep -c -E '^[A-Za-z0-9.]+ +[0-9]' Notice.txt) R packages"
 fi
 
 # A body over the limit (1 MB) is refused, and the service draws the sample again afterwards.
