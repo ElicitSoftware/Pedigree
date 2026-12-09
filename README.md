@@ -111,7 +111,7 @@ The service runs in the container as an unprivileged user (uid 10001). It writes
     - [ ] Nested Feature
  -->
 
-See the [open issues](https://github.com/ElicitSoftware/Elicit/issues) for a full list of proposed features (and known issues).
+See the [open issues](https://github.com/ElicitSoftware/ElicitSurvey/issues) for a full list of proposed features (and known issues).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -138,14 +138,14 @@ Project Link: [https://github.com/ElicitSoftware/Pedigree](https://github.com/El
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/ElicitSoftware/Elicit.svg?style=for-the-badge
-[contributors-url]: https://github.com/ElicitSoftware/Elicit/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/ElicitSoftware/Elicit.svg?style=for-the-badge
-[forks-url]: https://github.com/ElicitSoftware/Elicit/network/members
-[stars-shield]: https://img.shields.io/github/stars/ElicitSoftware/Elicit.svg?style=for-the-badge
-[stars-url]: https://github.com/ElicitSoftware/Elicit/stargazers
-[issues-shield]: https://img.shields.io/github/issues/ElicitSoftware/Elicit.svg?style=for-the-badge
-[issues-url]: https://github.com/ElicitSoftware/Elicit/issues
+[contributors-shield]: https://img.shields.io/github/contributors/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[contributors-url]: https://github.com/ElicitSoftware/ElicitSurvey/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[forks-url]: https://github.com/ElicitSoftware/ElicitSurvey/network/members
+[stars-shield]: https://img.shields.io/github/stars/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[stars-url]: https://github.com/ElicitSoftware/ElicitSurvey/stargazers
+[issues-shield]: https://img.shields.io/github/issues/ElicitSoftware/ElicitSurvey.svg?style=for-the-badge
+[issues-url]: https://github.com/ElicitSoftware/ElicitSurvey/issues
 [license-shield]: https://img.shields.io/github/license/ElicitSoftware/Pedigree.svg?style=for-the-badge
 [license-url]: LICENSE.md
 [linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555

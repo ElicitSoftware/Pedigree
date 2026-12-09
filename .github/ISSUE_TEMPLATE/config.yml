@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: A change that spans more than one module
-    url: https://github.com/ElicitSoftware/Elicit/issues/new/choose
+    url: https://github.com/ElicitSoftware/ElicitSurvey/issues/new/choose
     about: Open the tracking issue in the umbrella repository, then one issue here for this module's part.
   - name: Report a security vulnerability
     url: https://github.com/ElicitSoftware/Pedigree/security/advisories/new

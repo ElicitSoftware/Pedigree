@@ -19,5 +19,5 @@ Closes #
 - [ ] `ped1.txt` still renders (the CI smoke test posts it to `/svg`)
 - [ ] A change to the `/svg` contract was checked against FHHS, its only caller
 - [ ] A `Dockerfile` change still builds for `linux/amd64` and `linux/arm64` (the release workflow pushes both)
-- [ ] Cross-module change: the tracking issue in `ElicitSoftware/Elicit` and the sibling PRs are linked above
+- [ ] Cross-module change: the tracking issue in `ElicitSoftware/ElicitSurvey` and the sibling PRs are linked above
 - [ ] No AI co-author trailer in any commit message
