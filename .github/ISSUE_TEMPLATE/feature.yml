@@ -20,7 +20,7 @@ body:
     id: other-repos
     attributes:
       label: Other repositories affected
-      description: Tick any other module this touches. More than one repository means a tracking issue in ElicitSoftware/Elicit with one PR per repository.
+      description: Tick any other module this touches. More than one repository means a tracking issue in ElicitSoftware/ElicitSurvey with one PR per repository.
       options:
         - label: Elicit (umbrella)
         - label: Survey
