@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Elicit FHHS Pedigree API - Smoke Test
+# ElicitSurvey FHHS Pedigree API - Smoke Test
 #
 # Pedigree has no test suite of its own; this script is what proves an image still serves
 # a pedigree. It starts a container from the image with a service token, waits for /healthz,

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Elicit FHHS Pedigree API - Docker Image Build Script
+# ElicitSurvey FHHS Pedigree API - Docker Image Build Script
 #
 # This script builds the Docker image for the Pedigree API with Docker Buildx,
 # for the platform of the machine it runs on, and loads it into the local

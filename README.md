@@ -62,7 +62,7 @@ This application is designed to run in a container.
 
 ### Running the Container
 
-The service listens on port 8080 inside the container. Callers authenticate with the Elicit platform's service token, which the container reads from the `ELICIT_SERVICE_TOKEN` environment variable. Generate one (at least 32 characters) and start the container with port 8080 published on host port 8083, replacing `<version>` with a released tag:
+The service listens on port 8080 inside the container. Callers authenticate with the ElicitSurvey platform's service token, which the container reads from the `ELICIT_SERVICE_TOKEN` environment variable. Generate one (at least 32 characters) and start the container with port 8080 published on host port 8083, replacing `<version>` with a released tag:
 
 ```sh
 export ELICIT_SERVICE_TOKEN="$(openssl rand -hex 32)"

@@ -1,4 +1,4 @@
-# Elicit FHHS Pedigree API
+# ElicitSurvey FHHS Pedigree API
 #
 # This Plumber API provides endpoints for generating family pedigree diagrams
 # from structured data files. It uses the Pedixplorer package to create visual
@@ -7,8 +7,8 @@
 library(plumber)
 library(Pedixplorer)
 
-#* @apiTitle Elicit FHHS Pedixplorer API
-#* @apiDescription Elicit FHHS pedigree rendering with Pedixplorer
+#* @apiTitle ElicitSurvey FHHS Pedixplorer API
+#* @apiDescription ElicitSurvey FHHS pedigree rendering with Pedixplorer
 
 # A pedigree file is a few kilobytes. A request body over this many bytes is refused with
 # 413 (plumber 1.1.0 or later; ci/smoke.sh checks that the installed plumber honors it).

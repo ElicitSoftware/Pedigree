@@ -22,7 +22,7 @@ body:
       label: Other repositories affected
       description: Tick any other module this touches. More than one repository means a tracking issue in ElicitSoftware/ElicitSurvey with one PR per repository.
       options:
-        - label: Elicit (umbrella)
+        - label: ElicitSurvey (umbrella)
         - label: Survey
         - label: Admin
         - label: FHHS
