@@ -1,6 +1,6 @@
 # Security Policy
 
-Elicit sites hold what respondents say about themselves, often about their health. If you have
+ElicitSurvey sites hold what respondents say about themselves, often about their health. If you have
 found a way to read, change or disrupt what a site holds, please tell us privately first.
 
 ## Reporting a vulnerability
@@ -12,7 +12,7 @@ maintainers.
 
 **Please do not open a public issue, pull request or discussion for a vulnerability.**
 
-If you are not sure which Elicit repository the problem belongs to, report it in
+If you are not sure which ElicitSurvey repository the problem belongs to, report it in
 [ElicitSoftware/ElicitSurvey](https://github.com/ElicitSoftware/ElicitSurvey/security/advisories/new), the
 platform's umbrella repository, and we will route it.
 

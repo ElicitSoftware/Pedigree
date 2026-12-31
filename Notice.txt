@@ -1,4 +1,4 @@
-Elicit Pedigree: third-party notices
+ElicitSurvey Pedigree: third-party notices
 
 This image runs R 4.6.2 (GPL-2 | GPL-3, https://www.r-project.org/) and the 130 R packages
 listed below: the ones the service loads (plumber, sodium, Pedixplorer), the ones those

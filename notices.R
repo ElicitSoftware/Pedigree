@@ -1,4 +1,4 @@
-# Elicit FHHS Pedigree API - third-party notices
+# ElicitSurvey FHHS Pedigree API - third-party notices
 #
 # Writes Notice.txt: every R package the image holds, direct or transitive, with its version,
 # the license it declares and where it came from (Pedigree#31). The Dockerfile runs it once the
@@ -50,7 +50,7 @@ format_row <- function(row) {
 }
 
 lines <- c(
-  "Elicit Pedigree: third-party notices",
+  "ElicitSurvey Pedigree: third-party notices",
   "",
   sprintf("This image runs R %s (GPL-2 | GPL-3, https://www.r-project.org/) and the %d R packages", r_version, nrow(installed)),
   "listed below: the ones the service loads (plumber, sodium, Pedixplorer), the ones those",

@@ -1,4 +1,4 @@
-# Elicit FHHS Pedigree API Docker Image
+# ElicitSurvey FHHS Pedigree API Docker Image
 #
 # This Dockerfile creates a containerized R Plumber API for generating family
 # pedigree diagrams with the Pedixplorer package.
