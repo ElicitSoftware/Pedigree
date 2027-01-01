@@ -26,7 +26,7 @@
 #   SMOKE_PORT       host port the container is published on (default 8083)
 #   SMOKE_CONTAINER  name of the container (default pedigree-smoke); with --url, name the
 #                    running container here to include the temporary-file check
-#   SMOKE_TOKEN      the service token: given to the container as ELICIT_SERVICE_TOKEN, or,
+#   SMOKE_TOKEN      the service token: given to the container as SURVEY_SERVICE_TOKEN, or,
 #                    with --url, the token the running service was started with. The default
 #                    is a literal for this test only, never the token of a real site.
 #
@@ -78,7 +78,7 @@ finish() {
 trap finish EXIT
 
 if [[ -n "$image" ]]; then
-  docker run -d --name "$container" -p "${port}:8080" -e ELICIT_SERVICE_TOKEN="$token" "$image" >/dev/null
+  docker run -d --name "$container" -p "${port}:8080" -e SURVEY_SERVICE_TOKEN="$token" "$image" >/dev/null
   echo "started $container from $image on port $port"
 fi
 
@@ -295,7 +295,7 @@ if [[ -n "$image" ]]; then
     head -c 500 "$svg_out" >&2
     exit 1
   fi
-  if ! grep -q "ELICIT_SERVICE_TOKEN is not set" <<<"$(container_log "$container")"; then
+  if ! grep -q "SURVEY_SERVICE_TOKEN is not set" <<<"$(container_log "$container")"; then
     echo "a service started without a token did not say so in its log" >&2
     exit 1
   fi
@@ -304,7 +304,7 @@ if [[ -n "$image" ]]; then
 
   # A token that is too short stops the start; the log names the variable, not the value.
   container="$short_token_container"
-  docker run -d --name "$container" -e ELICIT_SERVICE_TOKEN="$short_token" "$image" >/dev/null
+  docker run -d --name "$container" -e SURVEY_SERVICE_TOKEN="$short_token" "$image" >/dev/null
   running=true
   for _ in $(seq 1 60); do
     running="$(docker inspect -f '{{.State.Running}}' "$container")"
@@ -318,7 +318,7 @@ if [[ -n "$image" ]]; then
     echo "a token that is too short did not stop the start" >&2
     exit 1
   fi
-  if ! grep -q "ELICIT_SERVICE_TOKEN must be at least 32 characters" <<<"$(container_log "$container")"; then
+  if ! grep -q "SURVEY_SERVICE_TOKEN must be at least 32 characters" <<<"$(container_log "$container")"; then
     echo "the refused start does not name the variable and the length required" >&2
     exit 1
   fi
