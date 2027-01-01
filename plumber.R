@@ -23,7 +23,7 @@ pedigree_version <- Sys.getenv("PEDIGREE_VERSION", unset = "dev")
 
 # The service token: the value a caller presents as "Authorization: Bearer <token>".
 # It is read once, here, and removed from the environment; it is never printed.
-service_token_variable <- "ELICIT_SERVICE_TOKEN"
+service_token_variable <- "SURVEY_SERVICE_TOKEN"
 service_token_min_length <- 32L
 service_token <- trimws(Sys.getenv(service_token_variable, unset = ""))
 Sys.unsetenv(service_token_variable)

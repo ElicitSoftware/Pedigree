@@ -6,7 +6,7 @@ stack publishes it on port `8083`. There is no Java, Quarkus, Vaadin, or
 Maven in this module; the image is built with `buildDockerImage.sh`.
 
 Every path except `GET /healthz` requires `Authorization: Bearer <token>`, where the token is
-the platform's service token, read from `ELICIT_SERVICE_TOKEN` (at least 32 characters; a
+the platform's service token, read from `SURVEY_SERVICE_TOKEN` (at least 32 characters; a
 shorter one stops the start). Without the variable `/svg` answers 503; a missing or wrong
 token gets 401. The token and the presented header are never logged; keep it that way.
 `ci/smoke.sh` supplies a test literal of its own (`SMOKE_TOKEN` overrides it) and checks all
@@ -21,7 +21,7 @@ apply. `ci/smoke.sh` is the test.
 
 - `main` changes only through a pull request whose CI check (image build plus a smoke test
   of `/healthz`, `/svg` and the service token) passed. Branch as `<type>/<issue>-<slug>`; never set
-  the hook's `ELICIT_ALLOW_PROTECTED` override yourself.
+  the hook's `SURVEY_ALLOW_PROTECTED` override yourself.
 - Never append a `Co-Authored-By: Claude` (or similar AI co-author) trailer to
   commit messages.
 
